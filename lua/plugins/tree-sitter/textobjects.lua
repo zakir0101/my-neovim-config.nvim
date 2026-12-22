@@ -2,66 +2,90 @@ return {
   'nvim-treesitter/nvim-treesitter-textobjects',
   dependencies = { 'nvim-treesitter/nvim-treesitter' },
   config = function()
-    require('nvim-treesitter.configs').setup({
-      textobjects = {
-        select = {
-          enable = true,
-          lookahead = true,
-          keymaps = {
-            ['af'] = '@function.outer',
-            ['if'] = '@function.inner',
-            ['ac'] = '@class.outer',
-            ['ic'] = { query = '@class.inner', desc = 'Select inner part of a class region' },
-            ['as'] = { query = '@local.scope', query_group = 'locals', desc = 'Select language scope' },
-          },
-          selection_modes = {
-            ['@parameter.outer'] = 'v', -- charwise
-            ['@function.outer'] = 'V', -- linewise
-            ['@class.outer'] = '<c-v>', -- blockwise
-          },
-          include_surrounding_whitespace = true,
+    require('nvim-treesitter-textobjects').setup({
+      select = {
+        lookahead = true,
+        selection_modes = {
+          ['@parameter.outer'] = 'v', -- charwise
+          ['@function.outer'] = 'V', -- linewise
+          ['@class.outer'] = '<c-v>', -- blockwise
         },
-        swap = {
-          enable = true,
-          swap_next = {
-            ['<leader>wn'] = '@parameter.inner',
-          },
-          swap_previous = {
-            ['<leader>wp'] = '@parameter.inner',
-          },
-        },
-        move = {
-          enable = true,
-          set_jumps = true, -- whether to set jumps in the jumplist
-          goto_next_start = {
-            [']m'] = '@function.outer',
-            [']]'] = { query = '@class.outer', desc = 'Next class start' },
-            [']o'] = '@loop.*',
-            [']s'] = { query = '@local.scope', query_group = 'locals', desc = 'Next scope' },
-            [']z'] = { query = '@fold', query_group = 'folds', desc = 'Next fold' },
-          },
-          goto_next_end = {
-            [']M'] = '@function.outer',
-            [']['] = '@class.outer',
-          },
-          goto_previous_start = {
-            ['[m'] = '@function.outer',
-            ['[['] = '@class.outer',
-          },
-          goto_previous_end = {
-            ['[M'] = '@function.outer',
-            ['[]'] = '@class.outer',
-          },
-          goto_next = {
-            [']d'] = '@conditional.outer',
-          },
-          goto_previous = {
-            ['[d'] = '@conditional.outer',
-          },
-        },
+        include_surrounding_whitespace = true,
       },
     })
-    local ts_repeat_move = require('nvim-treesitter.textobjects.repeatable_move')
+
+    local select = require('nvim-treesitter-textobjects.select')
+    local move = require('nvim-treesitter-textobjects.move')
+    local swap = require('nvim-treesitter-textobjects.swap')
+
+    -- Select
+    vim.keymap.set({ 'x', 'o' }, 'af', function()
+      select.select_textobject('@function.outer')
+    end)
+    vim.keymap.set({ 'x', 'o' }, 'if', function()
+      select.select_textobject('@function.inner')
+    end)
+    vim.keymap.set({ 'x', 'o' }, 'ac', function()
+      select.select_textobject('@class.outer')
+    end)
+    vim.keymap.set({ 'x', 'o' }, 'ic', function()
+      select.select_textobject('@class.inner')
+    end)
+    vim.keymap.set({ 'x', 'o' }, 'as', function()
+      select.select_textobject('@local.scope', 'locals')
+    end)
+
+    -- Swap
+    vim.keymap.set('n', '<leader>wn', function()
+      swap.swap_next('@parameter.inner')
+    end)
+    vim.keymap.set('n', '<leader>wp', function()
+      swap.swap_previous('@parameter.inner')
+    end)
+
+    -- Move
+    vim.keymap.set({ 'n', 'x', 'o' }, ']m', function()
+      move.goto_next_start('@function.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, ']]', function()
+      move.goto_next_start('@class.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, ']o', function()
+      move.goto_next_start('@loop.*')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, ']s', function()
+      move.goto_next_start('@local.scope', 'locals')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, ']z', function()
+      move.goto_next_start('@fold', 'folds')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, ']M', function()
+      move.goto_next_end('@function.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, '][', function()
+      move.goto_next_end('@class.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, '[m', function()
+      move.goto_previous_start('@function.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, '[[', function()
+      move.goto_previous_start('@class.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, '[M', function()
+      move.goto_previous_end('@function.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, '[]', function()
+      move.goto_previous_end('@class.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, ']d', function()
+      move.goto_next('@conditional.outer')
+    end)
+    vim.keymap.set({ 'n', 'x', 'o' }, '[d', function()
+      move.goto_previous('@conditional.outer')
+    end)
+
+    -- Repeatable moves
+    local ts_repeat_move = require('nvim-treesitter-textobjects.repeatable_move')
     vim.keymap.set({ 'n', 'x', 'o' }, ';', ts_repeat_move.repeat_last_move_next)
     vim.keymap.set({ 'n', 'x', 'o' }, ',', ts_repeat_move.repeat_last_move_previous)
   end,

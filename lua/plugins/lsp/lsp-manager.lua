@@ -9,6 +9,7 @@ local ensure_installed_ls = {
   'cssls',
   'tailwindcss',
   -- styling
+  'tree-sitter-cli',
   'stylua',
   'black',
   'eslint',
@@ -67,7 +68,7 @@ return {
 
       -- Load custom configs for servers
       load_lsp_config('tailwindcss')
-      
+
       local setup_an_lsp = function(server_name)
         -- print('SERVER_NAME: ', server_name)
         if USE_BLINK then
